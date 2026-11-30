@@ -1,0 +1,42 @@
+# Mantém o Supabase gratuito ativo (ele pausa após 7 dias sem uso, ex.: férias).
+# Roda a cada 2 dias e faz uma consulta leve direto no banco pela API REST.
+# Complementa o cron diário da Vercel (/api/manter-ativo): se um falhar, o outro segura.
+# A chave usada é a "publishable" (pública, a mesma que já vai no site); não precisa de segredo.
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: "17 11 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://jilutxaydccgflyaepxg.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_ete5BCWPWWiuWtwNCe1OEA_sshMcrTz
+    steps:
+      - name: Consulta leve no banco
+        run: |
+          for tentativa in 1 2 3; do
+            codigo=$(curl -s -o resposta.txt -w "%{http_code}" \
+              "$SUPABASE_URL/rest/v1/escolas?select=id&limit=1" \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY")
+            echo "Tentativa $tentativa: HTTP $codigo"
+            if [ "$codigo" = "200" ]; then exit 0; fi
+            sleep 30
+          done
+          cat resposta.txt
+          exit 1
+
+      # O GitHub desliga agendamentos após 60 dias sem mudanças no repositório.
+      # Reativar o próprio workflow a cada execução evita isso nas férias longas.
+      - name: Manter o agendamento ligado
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/manter-supabase-ativo.yml/enable"

@@ -50,7 +50,7 @@ Desafio relâmpago em sala, aposta de confiança, dois andares, lacunas, detetiv
    npx supabase db push
    ```
    Em _Authentication > Sign In / Providers_, desligue "Allow new users to sign up" e crie seu usuário em _Authentication > Users_. Para o Google, ative o provedor e adicione `https://SEU-DOMINIO/auth/callback` às URLs de redirecionamento.
-2. **Vercel**: importe o repositório e configure as variáveis de `.env.example`. O `vercel.json` agenda uma consulta diária (`/api/manter-ativo`) para o Supabase gratuito não pausar por inatividade nas férias; ela só funciona com `CRON_SECRET` configurado.
+2. **Vercel**: importe o repositório e configure as variáveis de `.env.example`. O `vercel.json` agenda uma consulta diária (`/api/manter-ativo`) para o Supabase gratuito não pausar por inatividade nas férias; ela só funciona com `CRON_SECRET` configurado. Como reforço independente, `.github/workflows/manter-supabase-ativo.yml` consulta o banco direto a cada 2 dias pelo GitHub Actions (usa a chave publishable, sem segredo, e se reativa sozinho para o GitHub não desligar o agendamento).
 3. **Conector do Claude** (opcional): crie `MCP_CHAVE` na Vercel e, no Claude, adicione um conector personalizado em _Configurações > Conectores_ com o endereço `https://SEU-DOMINIO/api/mcp/SUA_CHAVE`. O conector age em nome do primeiro e-mail de `PROFESSORES_EMAILS` e oferece `listar_turmas`, `listar_questoes`, `checar_relampago` (confere a questão relâmpago e sugere o tempo), `adicionar_questoes` (entram como rascunho) e `criar_desafio` (prévia e depois confirmação).
 4. Entre em `/professor`, crie escola, turma e temporada, e passe o código da turma aos alunos.
 
